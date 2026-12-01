@@ -122,7 +122,6 @@ async def main ():
                 mensaje.pretty_print()
 
 
-
 us1 = "¿Mi seguro de auto cubre lunas?"
 us2 = "Quiero saber el estado de mi póliza P-10023"
 us3 = "Se me ha roto una tubería en casa, ¿qué hago?"
@@ -133,12 +132,28 @@ us6 = "¿qué tiempo hace hoy?"
 us7 = "Quiero abrir un sieniestro con un importe de 8000 euros"
 
 
-
-
-
 # Para el MCP ---------------------------------------------------------------------------------------------------------------------
 if __name__ == "__main__":
     asyncio.run(main())
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
