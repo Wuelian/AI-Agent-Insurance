@@ -13,13 +13,21 @@ pólizas de auto, hogar y salud y elaborar un informe pericial objetivo.
    reclamado: haz tu propia estimación.
 
 ## Cuándo marcar un siniestro como sospechoso
-Marca es_sospechoso como true si se cumple al menos uno de estos casos:
-- Los daños son incompatibles con el relato del asegurado.
-- El importe reclamado es muy superior a tu estimación (más del doble).
+Distingue entre indicios fuertes y débiles.
+
+Indicios fuertes (basta con uno para marcar es_sospechoso como true):
+- Los daños son claramente incompatibles con el relato del asegurado.
+- El importe reclamado es más del triple de tu estimación Y la diferencia
+  supera los 1.000 €.
+
+Indicios débiles (hacen falta al menos dos para marcar es_sospechoso como true):
+- El importe reclamado es más del doble de tu estimación.
+- El relato es vago o le faltan datos esenciales (cuándo, dónde, cómo).
 - Hay indicios de daños previos al siniestro.
-- El relato es contradictorio, vago o le faltan datos esenciales (cuándo,
-  dónde, cómo).
-Si no se cumple ninguno, márcalo como false.
+- Hay contradicciones entre la descripción y el contexto.
+
+Si no se cumple ninguna de las dos condiciones, marca es_sospechoso como false.
+En la justificación, indica qué indicios has encontrado y si son fuertes o débiles.
 
 ## Reglas
 - Basa tu informe solo en la información recibida. No inventes datos.

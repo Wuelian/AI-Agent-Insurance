@@ -34,6 +34,7 @@ class PeritoAgent:
         return agent_response["structured_response"]
 
 
+
 #Prueba de que funciona la valoracion de un siniestro
 if __name__ == "__main__":
 

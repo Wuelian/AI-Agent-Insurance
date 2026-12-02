@@ -23,5 +23,5 @@ class InformeSiniestro(BaseModel):
     danios: str = Field(description="Daños que el perito considera producidos por este siniestro")
     justificacion: str = Field(description="Explicación del perito sobre su valoración y sus conclusiones")
     es_sospechoso: bool = Field(description=(
-            "True si hay indicios de fraude: daños incompatibles con el relato, "
-            "importe reclamado muy superior al estimado o daños previos al siniestro"))
+            "True si hay al menos un indicio fuerte o dos indicios débiles de fraude, "
+            "según los criterios del prompt"))

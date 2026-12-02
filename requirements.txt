@@ -32,3 +32,5 @@ uv #para ejecutar la terminal del servidor
 langchain[mcp]
 aiosqlite
 
+#agentes de IA 
+a2a-sdk
