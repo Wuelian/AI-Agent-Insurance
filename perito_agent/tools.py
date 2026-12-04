@@ -8,6 +8,12 @@ from pydantic import BaseModel, Field
 
 from perito_agent.prompts import BAREMO
 
+import truststore
+truststore.inject_into_ssl()
+from dotenv import load_dotenv
+
+load_dotenv()
+
 # ---------------------------------------------------------------------------
 # Rutas de datos
 # ---------------------------------------------------------------------------
@@ -39,9 +45,11 @@ class AnalisisFotos(BaseModel):
 
 
 llm = init_chat_model(
-    "google_genai:gemini-.5-flash-lite",
+    "gemini-3.5-flash-lite",
     temperature=0,
-).with_structured_output(AnalisisFotos)
+)
+
+llm_analisis_fotos = llm.with_structured_output(AnalisisFotos)
 
 # ---------------------------------------------------------------------------
 # Funciones auxiliares
@@ -65,7 +73,6 @@ def siguiente_id_peritacion(peritaciones: list[dict]) -> str:
     return f"PER-{anio}-{siguiente:04d}"
 
 
-# Por modificar
 def obtener_especialidad(siniestro: dict) -> str | None:
     """Devuelve la especialidad del perito (auto, hogar o salud) según el tipo de siniestro.
 
@@ -75,12 +82,17 @@ def obtener_especialidad(siniestro: dict) -> str | None:
         # Auto
         "danos_propios": "auto",
         "lunas": "auto",
+        "robo_vehiculo": "auto",
         # Hogar
         "danos_agua": "hogar",
         "robo": "hogar",
         "rotura_cristales": "hogar",
+        "incendio": "hogar",
+        "danos_electricos": "hogar",
         # Salud
         "urgencias": "salud",
+        "hospitalizacion": "salud",
+        "fisioterapia": "salud",
     }
     return tipo_a_especialidad.get(siniestro["tipo"])
 
@@ -193,7 +205,7 @@ def analizar_fotos(numero_siniestro: str):
         f"Tipo de siniestro: {s['tipo']}\n"
         f"Descripción del asegurado: {s['descripcion']}"
     )
-    analisis = llm.invoke(prompt)
+    analisis = llm_analisis_fotos.invoke(prompt)
 
     if not p["fotos"]:
         p["fotos"] = [f"{numero_siniestro}_foto1.jpg"]  # fotos simuladas
@@ -212,7 +224,7 @@ def analizar_fotos(numero_siniestro: str):
     }
 
 
-@tool
+@tool (description="Valora los daños del siniestro y estima un importe razonable en euros.")
 def valorar_danos(numero_siniestro: str):
     # Valorar los daños del siniestro
     s = None
@@ -267,7 +279,7 @@ def valorar_danos(numero_siniestro: str):
     }
 
 
-@tool
+@tool (description="Emite un informe pericial del siniestro.")
 def emitir_informe(numero_siniestro: str):
     s = None
     p = None
