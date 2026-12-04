@@ -77,7 +77,7 @@ def ruta_tras_router(estado: AgentState) -> Literal["pedirDatos", "nodoNegocio",
 
     return "nodoNegocio"
 
-def init_grafo_con_nodo_pedir_datos(checkpointer):
+def init_grafo_con_nodo_pedir_datos(checkpointer = None):
     graph = StateGraph(AgentState)
     graph.add_node("router", nodo_router)
     graph.add_node("pedirDatos", nodo_pedir_datos)
@@ -93,6 +93,7 @@ def init_grafo_con_nodo_pedir_datos(checkpointer):
     graph.add_edge("nodoGuardrails", END)
 
     return graph.compile(checkpointer=checkpointer)
+    
 
 
 async def main ():

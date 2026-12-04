@@ -1,0 +1,58 @@
+[
+  {
+    "id_perito": "P-001",
+    "nombre": "Laura Martín Ortega",
+    "especialidad": ["auto"],
+    "zona": "Madrid",
+    "telefono": "600 111 001",
+    "huecos_libres": [
+      "2026-12-03T10:00",
+      "2026-12-04T09:00",
+      "2026-12-09T12:00",
+      "2026-12-11T16:00"
+    ]
+  },
+  {
+    "id_perito": "P-002",
+    "nombre": "Javier Ruiz Domínguez",
+    "especialidad": ["hogar"],
+    "zona": "Madrid",
+    "telefono": "600 111 002",
+    "huecos_libres": [
+      "2026-12-03T12:00",
+      "2026-12-07T10:00",
+      "2026-12-10T09:30"
+    ]
+  },
+  {
+    "id_perito": "P-003",
+    "nombre": "Carmen Vidal Serrano",
+    "especialidad": ["auto", "hogar"],
+    "zona": "Barcelona",
+    "telefono": "600 111 003",
+    "huecos_libres": [
+      "2026-12-04T11:00",
+      "2026-12-05T10:00",
+      "2026-12-12T13:00"
+    ]
+  },
+  {
+    "id_perito": "P-004",
+    "nombre": "Andrés Navarro Gil",
+    "especialidad": ["auto"],
+    "zona": "Valencia",
+    "telefono": "600 111 004",
+    "huecos_libres": []
+  },
+  {
+    "id_perito": "P-005",
+    "nombre": "Marta Ibáñez Soler",
+    "especialidad": ["hogar"],
+    "zona": "Sevilla",
+    "telefono": "600 111 005",
+    "huecos_libres": [
+      "2026-12-08T09:00",
+      "2026-12-15T11:30"
+    ]
+  }
+]

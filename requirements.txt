@@ -34,3 +34,5 @@ aiosqlite
 
 #agentes de IA 
 a2a-sdk
+langgraph-cli[inmem]
+langgraph-api==0.19.2

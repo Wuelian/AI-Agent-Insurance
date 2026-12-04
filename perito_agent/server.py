@@ -21,7 +21,7 @@ from starlette.applications import Starlette
 
 
 HOST = "127.0.0.1"
-PORT = 9999
+PORT = 8001
 
 
 def main() -> None:

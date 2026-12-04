@@ -1,0 +1,8 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "asegur_ia": "./src/server_graph.py:graph"
+  },
+  "env": ".env",
+  "python_version": "3.12"
+}
