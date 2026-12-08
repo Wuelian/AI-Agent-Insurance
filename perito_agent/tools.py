@@ -6,11 +6,18 @@ from langchain.chat_models import init_chat_model
 from langchain.tools import tool
 from pydantic import BaseModel, Field
 
-from perito_agent.prompts import BAREMO
-
 import truststore
 truststore.inject_into_ssl()
 from dotenv import load_dotenv
+
+from perito_agent.prompts import (
+    BAREMO,
+    DESC_ASIGNAR_PERITO,
+    DESC_ANALIZAR_FOTOS,
+    DESC_VALORAR_DANOS,
+    DESC_EMITIR_INFORME,
+    DESC_CONSULTAR_PERITACION,
+)
 
 load_dotenv()
 
@@ -45,7 +52,7 @@ class AnalisisFotos(BaseModel):
 
 
 llm = init_chat_model(
-    "gemini-3.5-flash-lite",
+    "google_genai:gemini-3.5-flash-lite",
     temperature=0,
 )
 
@@ -97,9 +104,14 @@ def obtener_especialidad(siniestro: dict) -> str | None:
     return tipo_a_especialidad.get(siniestro["tipo"])
 
 
-def obtener_importe_baremo(siniestro: dict, gravedad: str):
-    """Devuelve el importe en euros según el baremo de valoración de daños."""
+def obtener_importe_baremo(siniestro: dict, gravedad: str) -> float | None:
+    """Devuelve el importe en euros según el baremo de valoración de daños.
+
+    Devuelve None si el tipo de siniestro o la gravedad no están en el baremo.
+    """
     tipo = siniestro["tipo"]
+    if tipo not in BAREMO or gravedad not in BAREMO[tipo]:
+        return None
     return BAREMO[tipo][gravedad]
 
 # ---------------------------------------------------------------------------
@@ -107,7 +119,7 @@ def obtener_importe_baremo(siniestro: dict, gravedad: str):
 # ---------------------------------------------------------------------------
 
 
-@tool(description="Asigna un perito a un siniestro dado su número.")
+@tool(description=DESC_ASIGNAR_PERITO)
 def asignar_perito(numero_siniestro: str):
     s = None
     with open(ruta_siniestros, "r", encoding="utf-8") as f:
@@ -118,7 +130,8 @@ def asignar_perito(numero_siniestro: str):
     if s is None:
         return {
             "error": "siniestro_no_encontrado",
-            "mensaje": f"No existe ningún siniestro con el número {numero_siniestro}.",
+            "mensaje": f"No existe ningún siniestro con el número {numero_siniestro}. "
+            "Pide al cliente que revise el número.",
         }
 
     with open(ruta_peritaciones, "r", encoding="utf-8") as f:
@@ -127,10 +140,18 @@ def asignar_perito(numero_siniestro: str):
             if peritacion["numero_siniestro"] == numero_siniestro:
                 return {
                     "error": "siniestro_ya_peritado",
-                    "mensaje": f"El siniestro con el número {numero_siniestro} ya ha sido peritado.",
+                    "mensaje": f"El siniestro {numero_siniestro} ya tiene un perito asignado. "
+                    "Usa consultar_peritacion para ver sus datos.",
                 }
 
     especialidad = obtener_especialidad(s)
+    if especialidad is None:
+        return {
+            "error": "especialidad_no_encontrada",
+            "mensaje": f"No se puede determinar qué perito necesita un siniestro de tipo "
+            f"{s['tipo']}.",
+        }
+
     p = None
     fecha_visita = None
     with open(ruta_peritos, "r", encoding="utf-8") as f:
@@ -143,7 +164,8 @@ def asignar_perito(numero_siniestro: str):
     if p is None:
         return {
             "error": "no_hay_peritos_disponibles",
-            "mensaje": f"No hay peritos disponibles para la especialidad {especialidad}.",
+            "mensaje": f"Ahora mismo no hay peritos de {especialidad} con huecos libres. "
+            "Informa al cliente de que no se puede asignar un perito por el momento.",
         }
 
     peritacion = {
@@ -172,7 +194,7 @@ def asignar_perito(numero_siniestro: str):
     }
 
 
-@tool(description="Analiza las fotos del siniestro y devuelve un análisis de los daños observados.")
+@tool(description=DESC_ANALIZAR_FOTOS)
 def analizar_fotos(numero_siniestro: str):
     s = None
     p = None
@@ -184,7 +206,8 @@ def analizar_fotos(numero_siniestro: str):
     if s is None:
         return {
             "error": "siniestro_no_encontrado",
-            "mensaje": f"No existe ningún siniestro con el número {numero_siniestro}.",
+            "mensaje": f"No existe ningún siniestro con el número {numero_siniestro}. "
+            "Pide al cliente que revise el número.",
         }
 
     with open(ruta_peritaciones, "r", encoding="utf-8") as f:
@@ -195,7 +218,8 @@ def analizar_fotos(numero_siniestro: str):
     if p is None:
         return {
             "error": "peritacion_no_encontrada",
-            "mensaje": f"No existe ninguna peritación para el siniestro con el número {numero_siniestro}.",
+            "mensaje": f"El siniestro {numero_siniestro} no tiene perito asignado. "
+            "Llama antes a asignar_perito.",
         }
 
     prompt = (
@@ -224,9 +248,8 @@ def analizar_fotos(numero_siniestro: str):
     }
 
 
-@tool (description="Valora los daños del siniestro y estima un importe razonable en euros.")
+@tool(description=DESC_VALORAR_DANOS)
 def valorar_danos(numero_siniestro: str):
-    # Valorar los daños del siniestro
     s = None
     p = None
     with open(ruta_siniestros, "r", encoding="utf-8") as f:
@@ -237,7 +260,8 @@ def valorar_danos(numero_siniestro: str):
     if s is None:
         return {
             "error": "siniestro_no_encontrado",
-            "mensaje": f"No existe ningún siniestro con el número {numero_siniestro}.",
+            "mensaje": f"No existe ningún siniestro con el número {numero_siniestro}. "
+            "Pide al cliente que revise el número.",
         }
 
     with open(ruta_peritaciones, "r", encoding="utf-8") as f:
@@ -248,24 +272,31 @@ def valorar_danos(numero_siniestro: str):
     if p is None:
         return {
             "error": "peritacion_no_encontrada",
-            "mensaje": f"No existe ninguna peritación para el siniestro con el número {numero_siniestro}.",
+            "mensaje": f"El siniestro {numero_siniestro} no tiene perito asignado. "
+            "Llama antes a asignar_perito.",
         }
 
-    if p["gravedad"] is None:
+    if p.get("gravedad") is None:
         return {
             "error": "fotos_no_analizadas",
-            "mensaje": f"No se han analizado las fotos del siniestro con el número {numero_siniestro}.",
+            "mensaje": f"Los daños del siniestro {numero_siniestro} todavía no se han "
+            "analizado. Llama antes a analizar_fotos.",
         }
-    if p["importe_valorado"] is not None:
+    if p.get("importe_valorado") is not None:
         return {
-            "error": "siniestro_ya_valorado"
+            "error": "siniestro_ya_valorado",
+            "mensaje": f"El siniestro {numero_siniestro} ya está valorado en "
+            f"{p['importe_valorado']:.2f} €. No hace falta volver a valorarlo.",
+            "importe_valorado": p["importe_valorado"],
         }
 
     importe = obtener_importe_baremo(s, p["gravedad"])
     if importe is None:
         return {
             "error": "baremo_no_encontrado",
-            "mensaje": f"No se ha encontrado un baremo de valoración para el tipo de siniestro {s['tipo']} y la gravedad {p['gravedad']}.",
+            "mensaje": f"El baremo no tiene valoración para un siniestro de tipo "
+            f"{s['tipo']} con gravedad {p['gravedad']}. No se puede calcular el importe: "
+            "informa al cliente de que la valoración requiere revisión manual.",
         }
 
     p["importe_valorado"] = importe
@@ -279,7 +310,7 @@ def valorar_danos(numero_siniestro: str):
     }
 
 
-@tool (description="Emite un informe pericial del siniestro.")
+@tool(description=DESC_EMITIR_INFORME)
 def emitir_informe(numero_siniestro: str):
     s = None
     p = None
@@ -291,7 +322,8 @@ def emitir_informe(numero_siniestro: str):
     if s is None:
         return {
             "error": "siniestro_no_encontrado",
-            "mensaje": f"No existe ningún siniestro con el número {numero_siniestro}.",
+            "mensaje": f"No existe ningún siniestro con el número {numero_siniestro}. "
+            "Pide al cliente que revise el número.",
         }
 
     with open(ruta_peritaciones, "r", encoding="utf-8") as f:
@@ -302,7 +334,8 @@ def emitir_informe(numero_siniestro: str):
     if p is None:
         return {
             "error": "peritacion_no_encontrada",
-            "mensaje": f"No existe ninguna peritación para el siniestro con el número {numero_siniestro}.",
+            "mensaje": f"El siniestro {numero_siniestro} no tiene perito asignado. "
+            "Llama antes a asignar_perito.",
         }
 
     if p.get("informe"):
@@ -314,14 +347,14 @@ def emitir_informe(numero_siniestro: str):
     if not p.get("danios_observados"):
         return {
             "error": "faltan_danios",
-            "mensaje": f"La peritación del siniestro {numero_siniestro} no tiene daños "
-            "observados. Llama antes a analizar_fotos.",
+            "mensaje": f"Los daños del siniestro {numero_siniestro} todavía no se han "
+            "analizado. Llama antes a analizar_fotos.",
         }
     if p.get("importe_valorado") is None:
         return {
             "error": "falta_valoracion",
-            "mensaje": f"La peritación del siniestro {numero_siniestro} no tiene importe "
-            "valorado. Llama antes a valorar_danos.",
+            "mensaje": f"El siniestro {numero_siniestro} todavía no está valorado. "
+            "Llama antes a valorar_danos.",
         }
 
     prompt = (
@@ -359,7 +392,7 @@ def emitir_informe(numero_siniestro: str):
     }
 
 
-@tool(description="Consulta la peritación de un siniestro dado su número.")
+@tool(description=DESC_CONSULTAR_PERITACION)
 def consultar_peritacion(numero_siniestro: str):
     with open(ruta_peritaciones, "r", encoding="utf-8") as f:
         peritaciones = json.load(f)
@@ -369,5 +402,6 @@ def consultar_peritacion(numero_siniestro: str):
 
     return {
         "error": "peritacion_no_encontrada",
-        "mensaje": f"No existe ninguna peritación para el siniestro con el número {numero_siniestro}.",
+        "mensaje": f"El siniestro {numero_siniestro} no tiene ninguna peritación. "
+        "Si el cliente quiere que lo revise un perito, usa asignar_perito.",
     }

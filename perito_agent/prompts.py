@@ -41,11 +41,60 @@ En la justificación, indica qué indicios has encontrado y si son fuertes o dé
 - Redacta el informe en español.
 """
 
+# ---------------------------------------------------------------------------
+# Descripciones de las tools del perito
+# ---------------------------------------------------------------------------
+
+DESC_ASIGNAR_PERITO = (
+    "Asigna un perito libre de la especialidad adecuada (auto, hogar o salud) a un "
+    "siniestro existente y propone una fecha de visita. Úsala cuando el cliente pida "
+    "que un perito revise su siniestro. Recibe el número de siniestro (por ejemplo, "
+    "S-2026-0102). Si el siniestro ya tiene peritación, no asigna otro perito."
+)
+
+DESC_ANALIZAR_FOTOS = (
+    "Analiza las fotos de los daños de un siniestro y registra los elementos dañados y "
+    "la gravedad (leve, moderada o grave). Requiere que el siniestro tenga un perito "
+    "asignado: si no lo tiene, llama antes a asignar_perito. Recibe el número de siniestro."
+)
+
+DESC_VALORAR_DANOS = (
+    "Calcula el importe de los daños de un siniestro aplicando el baremo oficial según "
+    "el tipo de siniestro y la gravedad. No estima ni inventa importes. Requiere haber "
+    "llamado antes a analizar_fotos. Recibe el número de siniestro."
+)
+
+DESC_EMITIR_INFORME = (
+    "Redacta y guarda el informe pericial final de un siniestro con los datos de la "
+    "peritación. Requiere haber llamado antes a analizar_fotos y a valorar_danos. "
+    "Úsala solo cuando el cliente pida el informe. Recibe el número de siniestro."
+)
+
+DESC_CONSULTAR_PERITACION = (
+    "Devuelve el estado de la peritación de un siniestro: perito asignado, fecha de "
+    "visita, daños, valoración e informe, si existen. Úsala cuando el cliente pregunte "
+    "cómo va su peritación o cuándo vendrá el perito. Recibe el número de siniestro."
+)
 
 
-
-
-
+PROMPT_INFORME = (
+    "Eres un perito de seguros. Redacta el informe pericial de un siniestro usando "
+    "ÚNICAMENTE los datos que aparecen a continuación.\n"
+    "Reglas:\n"
+    "- No inventes datos, piezas, causas ni cifras que no aparezcan.\n"
+    "- No escribas ningún importe: la valoración se añadirá aparte.\n"
+    "- Estructura: resumen del siniestro, daños observados y conclusión.\n"
+    "- Tono profesional y breve (máximo 120 palabras).\n\n"
+    "Número de siniestro: {numero_siniestro}\n"
+    "Número de póliza: {numero_poliza}\n"
+    "Tipo de siniestro: {tipo}\n"
+    "Fecha del siniestro: {fecha}\n"
+    "Descripción del asegurado: {descripcion}\n"
+    "Fecha de la visita pericial: {fecha_visita}\n"
+    "Daños observados por el perito: {danios_observados}\n"
+    "Elementos dañados: {elementos_danados}\n"
+    "Gravedad de los daños: {gravedad}\n"
+)
 
 #---------------------------------------------------------------------------------------------------------------------------------------------
 # Baremos de valoración de daños
