@@ -74,5 +74,20 @@
     "importe_valorado": 320.0,
     "informe": "Rotura de cristal compatible con impacto exterior. Sustitución del cristal.",
     "notas": "Indemnización pagada el 2026-11-20"
+  },
+  {
+    "id_peritacion": "PER-2026-0049",
+    "numero_siniestro": "S-2026-0102",
+    "id_perito": "P-001",
+    "estado": "pendiente_visita",
+    "fecha_asignacion": "2026-12-09",
+    "fecha_visita": "2026-12-14T10:00",
+    "fotos": [],
+    "danios_observados": null,
+    "elementos_danados": [],
+    "gravedad": null,
+    "importe_valorado": null,
+    "informe": null,
+    "notas": ""
   }
 ]

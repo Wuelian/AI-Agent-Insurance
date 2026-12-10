@@ -1,7 +1,10 @@
 {
   "dependencies": ["."],
   "graphs": {
-    "asegur_ia": "./src/server_graph.py:graph"
+    "asegur_ia": {
+      "path": "./src/server_graph.py:graph",
+      "description": "Agente de seguros AsegurIA. Responde dudas sobre polizas y coberturas (auto, hogar, salud), consulta datos de polizas y siniestros del cliente y abre siniestros nuevos pidiendo los datos que falten. No asigna peritos ni gestiona peritaciones."
+    }
   },
   "env": ".env",
   "python_version": "3.12"

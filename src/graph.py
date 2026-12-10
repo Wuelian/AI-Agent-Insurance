@@ -50,7 +50,7 @@ def ruta_por_dominio(estado: AgentState) -> Literal["nodoNegocio", "nodoRespuest
         return "nodoRespuesta"      # fuera de dominio: no hay reglas que aplicar
     return "nodoNegocio"            # dentro de dominio (o intent vacío): pasa por las reglas
         
-def init_grafo_paso_8(checkpointer):
+def init_grafo_paso_8(checkpointer= None ):
     graph = StateGraph(AgentState) #Creamos un grafo de estados con el tipo AgentState
     graph.add_node("router",nodo_router)
     

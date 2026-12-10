@@ -1,3 +1,9 @@
+import uvicorn
+from starlette.applications import Starlette
+
+from a2a.server.request_handlers import DefaultRequestHandler
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
+from a2a.server.tasks import InMemoryTaskStore
 from a2a.types import (
     AgentCapabilities,
     AgentCard,
@@ -5,55 +11,59 @@ from a2a.types import (
     AgentSkill,
 )
 
-import uvicorn
-
-from a2a.server.request_handlers import DefaultRequestHandler
-from a2a.server.routes import (
-    create_agent_card_routes,
-    create_jsonrpc_routes,
-)
-from a2a.server.tasks import InMemoryTaskStore
-from perito_agent.executor import (
-    PeritoAgentExecutor
-)
-from starlette.applications import Starlette
-
-
+from perito_agent.executor import PeritoAgentExecutor
 
 HOST = "127.0.0.1"
 PORT = 8001
 
 
 def main() -> None:
-    skill = AgentSkill(
-        id="valorar_siniestro",
-        name="Valorar siniestro",
+    # --- Skills: lo que el orquestador lee para decidir cuándo enviarle algo ---
+    skill_solicitar = AgentSkill(
+        id="solicitar_peritacion",
+        name="Solicitar peritación",
         description=(
-            "Valora un siniestro de auto, hogar o salud y devuelve un informe pericial "
-            "con el importe estimado, los daños, una justificación y si hay indicios "
-            "de fraude. Recibe un JSON con id_siniestro, descripcion_asegurado, "
-            "importe_reclamado, tipo_producto y contexto."
+            "Asigna un perito a un siniestro existente y propone fecha de visita. "
+            "También valora los daños con el baremo oficial y emite el informe pericial "
+            "cuando se solicita. Necesita el número de siniestro."
         ),
-        input_modes=["application/json"],
-        output_modes=["application/json"],
-        tags=["seguros", "peritaje", "siniestros", "fraude"],
+        input_modes=["text/plain"],
+        output_modes=["text/plain"],
+        tags=["seguros", "peritaje", "perito", "valoración", "informe pericial"],
         examples=[
-            '{"id_siniestro": 12345, "descripcion_asegurado": "Rayón en la puerta '
-            'del coche en un parking", "importe_reclamado": 450.0, '
-            '"tipo_producto": "auto", "contexto": "Parking de un centro comercial, '
-            'el 10 de noviembre por la tarde"}'
+            "Quiero que un perito revise mi siniestro S-2026-0102",
+            "Valora los daños del siniestro S-2026-0102 y emite el informe",
         ],
     )
 
+    skill_consultar = AgentSkill(
+        id="consultar_peritacion",
+        name="Consultar peritación",
+        description=(
+            "Informa del estado de la peritación de un siniestro: perito asignado, "
+            "fecha de visita, valoración e informe. Necesita el número de siniestro."
+        ),
+        input_modes=["text/plain"],
+        output_modes=["text/plain"],
+        tags=["seguros", "peritaje", "estado", "consulta"],
+        examples=[
+            "¿Cómo va la peritación de mi siniestro S-2026-0102?",
+            "¿Cuándo vendrá el perito?",
+        ],
+    )
+
+    # --- Agent Card ---
     public_agent_card = AgentCard(
         name="Agente Perito",
         description=(
-            "Perito de seguros independiente que valora siniestros y elabora "
-            "informes periciales para aseguradoras."
+            "Agente perito de Seguros Horizonte: asigna peritos a siniestros, consulta "
+            "el estado de las peritaciones, valora los daños con el baremo oficial y "
+            "emite informes periciales. No gestiona coberturas, pólizas ni la apertura "
+            "de siniestros."
         ),
-        version="0.1.0",
-        default_input_modes=["application/json"],
-        default_output_modes=["application/json"],
+        version="0.2.0",
+        default_input_modes=["text/plain"],
+        default_output_modes=["text/plain"],
         capabilities=AgentCapabilities(streaming=True),
         supported_interfaces=[
             AgentInterface(
@@ -62,41 +72,23 @@ def main() -> None:
                 protocol_version="1.0",
             )
         ],
-        skills=[skill],
+        skills=[skill_solicitar, skill_consultar],
     )
 
-
-
-    # The RequestHandler processes incoming requests and manages tasks
+    # --- Servidor A2A ---
     request_handler = DefaultRequestHandler(
-        # Agent executor handles the execution of the client requests
         agent_executor=PeritoAgentExecutor(),
-        # The task_store is used to store and manage tasks
         task_store=InMemoryTaskStore(),
-        # Public agent card for unauthenticated users
         agent_card=public_agent_card,
     )
-    # Creating the routes for the A2A server
-    # These routes handle the incoming requests from the clients
-    # and the outgoing responses to the clients
+
     routes = []
+    routes.extend(create_agent_card_routes(public_agent_card))  # /.well-known/agent-card.json
+    routes.extend(create_jsonrpc_routes(request_handler, "/"))  # endpoint JSON-RPC
 
-    # Create routes for the agent card
-    routes.extend(create_agent_card_routes(public_agent_card))
-
-    # Create routes for the JSONRPC protocol
-    # Alternatively, you can choose GRPC or HTTP_JSON as protocol bindings
-    # based on your requirements
-    routes.extend(create_jsonrpc_routes(request_handler, '/'))
-
-    # Create a web app with the defined routes
-    # Here we are using Starlette, a lightweight ASGI web framework to serve the agent
-    # Alternatively, you can choose FastAPI or other ASGI frameworks
     app = Starlette(routes=routes)
-
-    # Run the app
-    # Uvicorn is a production-ready ASGI HTTP server
     uvicorn.run(app, host=HOST, port=PORT)
+
 
 if __name__ == "__main__":
     main()

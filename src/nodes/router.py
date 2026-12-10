@@ -21,6 +21,9 @@ import asyncio
 truststore.inject_into_ssl()
 load_dotenv()
 
+from datetime import date
+
+
 
 #Structured output
 class Answer(BaseModel):
@@ -151,7 +154,8 @@ async def nodo_router (estado: AgentState) -> dict:
     #------------------ haciendo un bucle con bind tools ------------------
     #query = estado["messages"][-1].content #solicitud/consulta del usuario
     
-    mensajes = [SystemMessage(content=ROUTER_SYSTEM_PROMPT)] + estado["messages"]    #Diccionario para guardar la salida de las tools
+    prompt_sistema = f"Hoy es {date.today().isoformat()}.\n" + ROUTER_SYSTEM_PROMPT
+    mensajes = [SystemMessage(content=prompt_sistema)] + estado["messages"]    #Diccionario para guardar la salida de las tools
     tool_results = {}
 
     #vuelta manual

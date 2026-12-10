@@ -10,7 +10,6 @@ from a2a.server.tasks import TaskUpdater
 from a2a.types import TaskState
 
 from perito_agent.agent import PeritoAgent
-from perito_agent.schemas import Siniestro
 
 
 
@@ -48,25 +47,23 @@ class PeritoAgentExecutor(AgentExecutor):
         
         query = get_message_text(context.message)
         try:
-            siniestro =  Siniestro.model_validate_json(query)  
-       
-            result = await self.agent.valorar(siniestro = siniestro)
-            
-            # 4. Add generated response as an artifact to EventQueue
-            await task_updater.add_artifact(parts=[new_text_part(text=result.model_dump_json(indent=2), media_type='application/json')])
-            print('Result: ', result)
+            respuesta = await self.agent.responder(query, thread_id=task.context_id)
 
-            # 5. Update task status to completed
-            await task_updater.update_status(
-                state=TaskState.TASK_STATE_COMPLETED,
-                message=new_text_message('Peticion completada!'),
+            # Respuesta del perito como artifact, marcado como completo (last_chunk=True)
+            await task_updater.add_artifact(
+                parts=[new_text_part(text=respuesta, media_type="text/plain")],
+                name="respuesta_perito",
+                last_chunk=True,
             )
+            # Cerrar la tarea sin mensaje: así la respuesta final es el artifact
+            await task_updater.complete()
         except Exception as e:
-            # 6. Update task status to failed in case of any exception
+            print("Error en el perito:", e)
             await task_updater.update_status(
                 state=TaskState.TASK_STATE_FAILED,
-                message=new_text_message(f'Error: siniestro invalido o error en la valoración'),
+                message=new_text_message("Error: no se ha podido procesar la petición"),
             )
+
     async def cancel(
     self,
     context: RequestContext,

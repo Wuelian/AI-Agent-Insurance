@@ -1,51 +1,46 @@
-
 import asyncio
 
-from langchain.agents import create_agent
-from perito_agent.schemas import Siniestro,InformeSiniestro
-from perito_agent.prompts import PERITO_SYSTEM_PROMPT
 import truststore
 truststore.inject_into_ssl()
+
+from langchain.agents import create_agent
+from langgraph.checkpoint.memory import InMemorySaver
+
+from perito_agent.prompts import PERITO_SYSTEM_PROMPT
+from perito_agent.tools import TOOLS
 
 
 class PeritoAgent:
 
-    def __init__(self):    
+    def __init__(self):
         self.agent = create_agent(
-            model="google_genai:gemini-3.5-flash-lite",   # con prefijo del proveedor (o un objeto llm ya creado)
+            model="google_genai:gemini-3.5-flash-lite",
             system_prompt=PERITO_SYSTEM_PROMPT,
-            response_format=InformeSiniestro,                       # opcional: salida estructurada con Pydantic
-        )
-            # 1. Crear el LLM
-        # 2. Definir el system prompt (rol de perito)
-        # 3. Prepararlo para devolver InformeSiniestro (salida estructurada)
-
-
-    async def valorar(self, siniestro: Siniestro) -> InformeSiniestro:
-        mensaje = (
-            "Valora el siguiente siniestro y elabora un informe pericial:\n"
-            f"{siniestro.model_dump_json(indent=2)}"
+            tools=TOOLS,
+            checkpointer=InMemorySaver(),  # memoria de la conversación por thread_id
         )
 
-        agent_response = await self.agent.ainvoke(
-            {"messages": [{"role": "user", "content": mensaje}]}
+    async def responder(self, texto: str, thread_id: str) -> str:
+        """Envía el mensaje del cliente al agente y devuelve su respuesta en texto."""
+        respuesta = await self.agent.ainvoke(
+            {"messages": [{"role": "user", "content": texto}]},
+            config={"configurable": {"thread_id": thread_id}},
         )
-
-        return agent_response["structured_response"]
-
+        return respuesta["messages"][-1].text
 
 
-#Prueba de que funciona la valoracion de un siniestro
+# Prueba del agente (sin A2A): historias 2 y 3 en la misma conversación
 if __name__ == "__main__":
 
-    siniestro = Siniestro(
-        id_siniestro=12345,
-        descripcion_asegurado="El coche sufrió un accidente en la autopista, con daños en la parte delantera.",
-        importe_reclamado=2500.0,
-        tipo_producto="auto",
-        contexto="El accidente ocurrió el 15 de marzo de 2024, alrededor de las 14:30, en la autopista A-1, cerca de Madrid. El asegurado afirma que otro vehículo invadió su carril y colisionó con su coche."
-    )
+    async def main():
+        agente = PeritoAgent()
+        thread_id = "prueba-1"
 
+        for mensaje in [
+            "Quiero que un perito revise mi siniestro S-2026-0102",   # historia 2
+            "¿Cómo va la peritación de mi siniestro S-2026-0102?",    # historia 3
+        ]:
+            print(f"\nCliente: {mensaje}")
+            print(f"Perito: {await agente.responder(mensaje, thread_id)}")
 
-    respuesta = asyncio.run(PeritoAgent().valorar(siniestro = siniestro))
-    print (respuesta)
+    asyncio.run(main())

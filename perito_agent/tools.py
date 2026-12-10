@@ -19,6 +19,9 @@ from perito_agent.prompts import (
     DESC_CONSULTAR_PERITACION,
 )
 
+
+
+
 load_dotenv()
 
 # ---------------------------------------------------------------------------
@@ -375,7 +378,7 @@ def emitir_informe(numero_siniestro: str):
         f"Elementos dañados: {', '.join(p.get('elementos_danados', []))}\n"
         f"Gravedad de los daños: {p.get('gravedad')}\n"
     )
-    texto = llm.invoke(prompt).content
+    texto = llm.invoke(prompt).text
 
     # La cifra la añade el código, nunca el LLM
     informe = f"{texto}\n\nImporte valorado: {p['importe_valorado']:.2f} €"
@@ -405,3 +408,11 @@ def consultar_peritacion(numero_siniestro: str):
         "mensaje": f"El siniestro {numero_siniestro} no tiene ninguna peritación. "
         "Si el cliente quiere que lo revise un perito, usa asignar_perito.",
     }
+
+TOOLS = [
+    asignar_perito,
+    analizar_fotos,
+    valorar_danos,
+    emitir_informe,
+    consultar_peritacion,
+]
