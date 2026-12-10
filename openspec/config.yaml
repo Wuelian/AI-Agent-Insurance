@@ -22,24 +22,33 @@ context: |
 rules:
   proposal:
     - Indicar qué carpetas y ficheros se crean o modifican.
-    - No se modifica ningún agente existente salvo que el change lo diga expresamente.
+    - No se modifica ningún agente existente salvo que el change lo diga
+      expresamente.
   specs:
-    - Escribir en español y sin detalles de implementación (ni frameworks, ni nombres de ficheros o funciones).
+    - Escribir en español y sin detalles de implementación (ni frameworks, ni
+      nombres de ficheros o funciones).
     - "Cada requisito empieza por \"### Requirement:\" y usa SHALL o MUST."
-    - "Cada escenario empieza por \"#### Scenario:\" y tiene al menos un WHEN y un THEN."
+    - "Cada escenario empieza por \"#### Scenario:\" y tiene al menos un WHEN y
+      un THEN."
     - Los THEN son comprobables, con valores concretos de entrada y salida.
     - Incluir también requisitos de lo que el sistema NO debe hacer.
   design:
-    - Las decisiones de negocio las toma código Python determinista; el LLM solo interpreta la consulta y redacta la respuesta.
+    - Las decisiones de negocio las toma código Python determinista; el LLM solo
+      interpreta la consulta y redacta la respuesta.
     - Umbrales, reglas y constantes van en código, nunca en el prompt.
     - Los datos de prueba son de solo lectura.
-    - Las claves van en un .env ignorado por Git, con un .env.example sin valores.
+    - Las claves van en un .env ignorado por Git, con un .env.example sin
+      valores.
   tasks:
     - Tareas pequeñas y verificables, agrupadas por fases.
-    - Incluir tareas de tests, de requirements.txt, de .env.example y de una sección en el README.
+    - Incluir tareas de tests, de requirements.txt, de .env.example y de una
+      sección en el README.
 
 operations:
   apply:
     guidance:
       - No modificar archivos fuera de las carpetas indicadas en el proposal.
-      - Antes de marcar una tarea con [x], ejecutar solo los tests de la subcarpeta de tests/ del componente que se está cambiando, nunca toda la suite.
+      - Antes de marcar una tarea con [x], ejecutar solo los tests de la
+        subcarpeta de tests/ del componente que se está cambiando, nunca toda la
+        suite.
+skillsScope: project
