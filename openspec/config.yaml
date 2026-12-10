@@ -1,0 +1,45 @@
+schema: spec-driven
+context: |
+  Proyecto de agentes de IA para la aseguradora Seguros Horizonte.
+  Estructura y agentes existentes:
+  - src/ (AsegurIA): agente LangGraph que consulta pólizas y siniestros,
+    responde dudas sobre seguros de hogar, auto y salud y simula la apertura
+    de siniestros. Se expone con langgraph dev (langgraph.json en la raíz),
+    usa el .env de la raíz y un RAG sobre ChromaDB (chroma_db/).
+  - mcp_servers/: servidor MCP de pólizas que usa AsegurIA como cliente.
+  - perito_agent/: agente que simula la gestión de siniestros, las peritaciones
+    y la asignación de peritos. Se expone por A2A (server.py).
+  - orquestador/: agente Google ADK que recibe la consulta y la deriva
+    a AsegurIA o al perito. Tiene su propio .env y entorno virtual.
+  - data/db/: datos JSON de prueba (pólizas de clientes, histórico de siniestros,
+    peritaciones y agenda de peritos) que usan AsegurIA y el perito.
+  - data/docs/: condiciones generales de auto, hogar y salud y FAQs en Markdown,
+    fuente del RAG de AsegurIA.
+  - tests/: pruebas con pytest (pytest.ini en la raíz).
+  Stack: Python 3.11+, LangChain/LangGraph, Google ADK con modelos Gemini, MCP y A2A.
+  Convenciones para agentes nuevos: carpeta propia en la raíz del repo,
+  con su requirements.txt y .env.example; sus datos de prueba en data/db/.
+rules:
+  proposal:
+    - Indicar qué carpetas y ficheros se crean o modifican.
+    - No se modifica ningún agente existente salvo que el change lo diga expresamente.
+  specs:
+    - Escribir en español y sin detalles de implementación (ni frameworks, ni nombres de ficheros o funciones).
+    - "Cada requisito empieza por \"### Requirement:\" y usa SHALL o MUST."
+    - "Cada escenario empieza por \"#### Scenario:\" y tiene al menos un WHEN y un THEN."
+    - Los THEN son comprobables, con valores concretos de entrada y salida.
+    - Incluir también requisitos de lo que el sistema NO debe hacer.
+  design:
+    - Las decisiones de negocio las toma código Python determinista; el LLM solo interpreta la consulta y redacta la respuesta.
+    - Umbrales, reglas y constantes van en código, nunca en el prompt.
+    - Los datos de prueba son de solo lectura.
+    - Las claves van en un .env ignorado por Git, con un .env.example sin valores.
+  tasks:
+    - Tareas pequeñas y verificables, agrupadas por fases.
+    - Incluir tareas de tests, de requirements.txt, de .env.example y de una sección en el README.
+
+operations:
+  apply:
+    guidance:
+      - No modificar archivos fuera de las carpetas indicadas en el proposal.
+      - Antes de marcar una tarea con [x], ejecutar solo los tests de la subcarpeta de tests/ del componente que se está cambiando, nunca toda la suite.

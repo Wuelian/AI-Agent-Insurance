@@ -1,0 +1,11 @@
+[
+  {"numero": "S-9001", "poliza": "P-90001", "fecha": "2026-02-10", "tipo": "danos_agua", "descripcion": "Fuga en el baño", "importe": 900},
+  {"numero": "S-9002", "poliza": "P-90001", "fecha": "2026-05-15", "tipo": "robo", "descripcion": "Robo de bicicleta en el trastero", "importe": 1500},
+  {"numero": "S-9003", "poliza": "P-90001", "fecha": "2026-08-20", "tipo": "danos_agua", "descripcion": "Filtración en la cocina", "importe": 1200},
+  {"numero": "S-9004", "poliza": "P-90001", "fecha": "2026-11-25", "tipo": "danos_agua", "descripcion": "Inundación del salón", "importe": 4200},
+  {"numero": "S-9101", "poliza": "P-90002", "fecha": "2025-03-01", "tipo": "lunas", "descripcion": "Rotura del parabrisas", "importe": 380},
+  {"numero": "S-9102", "poliza": "P-90002", "fecha": "2026-10-05", "tipo": "danos_agua", "descripcion": "Mancha de humedad en el techo", "importe": 1100},
+  {"numero": "S-9201", "poliza": "P-90003", "fecha": "2026-09-01", "tipo": "incendio", "descripcion": "Incendio en la cocina", "importe": 3500},
+  {"numero": "S-9301", "poliza": "P-90004", "fecha": "2026-06-10", "tipo": "robo", "descripcion": "Robo de joyas", "importe": 800},
+  {"numero": "S-9302", "poliza": "P-90004", "fecha": "2026-09-15", "tipo": "robo", "descripcion": "Robo de portátil y televisor", "importe": 3200}
+]
